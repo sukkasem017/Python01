@@ -16,4 +16,7 @@ PROGRAMS = [
 ]
 PROGRAM_NAMES = {code: name for code, _, name, _ in PROGRAMS}
 
-STATUSES = {"pending": "รอตรวจสอบ", "approved": "ผ่านการคัดเลือก", "rejected": "ไม่ผ่านการคัดเลือก"}
+# เกรดเฉลี่ยขั้นต่ำของแต่ละสาขา (ค่าตัวอย่าง กรุณาแก้ตามเกณฑ์จริง)
+MIN_GPA = {"cs": 2.50, "ba": 2.00, "ca": 2.00, "en": 2.75, "nu": 3.00, "ed": 2.75}
+
+STATUSES = {"pending": "รอตรวจสอบ", "approved": "ผ่านการคัดเลือกเบื้องต้น", "rejected": "ไม่ผ่านการคัดเลือก"}

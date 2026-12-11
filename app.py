@@ -58,7 +58,10 @@ def create_app(db_path="admission.db", today=None):
     def success():
         if "last_code" not in session:
             return redirect(url_for("apply"))
-        return views.success(session["last_code"])
+        rows = db.query(db_path, "SELECT * FROM applications WHERE code = ?", (session["last_code"],))
+        if not rows:
+            return redirect(url_for("apply"))
+        return views.success(rows[0])
 
     @app.route("/status", methods=["GET", "POST"])
     def status():

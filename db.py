@@ -2,6 +2,8 @@ import secrets
 import sqlite3
 from contextlib import closing
 
+import config
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS applications (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -33,11 +35,13 @@ def init(path):
 def add_application(path, data):
     """บันทึกใบสมัคร คืนรหัสใบสมัคร (เกิด IntegrityError ถ้าเลขบัตรซ้ำ)"""
     code = "AP" + secrets.token_hex(4).upper()
+    gpa = float(data["gpa"])
+    status = "approved" if gpa >= config.MIN_GPA[data["program"]] else "rejected"
     query(
         path,
-        "INSERT INTO applications (code, full_name, national_id, email, phone, program, gpa)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO applications (code, full_name, national_id, email, phone, program, gpa, status)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         (code, data["full_name"], data["national_id"], data["email"],
-         data["phone"], data["program"], float(data["gpa"])),
+         data["phone"], data["program"], gpa, status),
     )
     return code

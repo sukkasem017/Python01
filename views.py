@@ -39,13 +39,14 @@ def thai_date(d):
 
 def home():
     cards = join(
-        M("<div class='card'><div class='icon'>{}</div><h3>{}</h3><p>{}</p></div>").format(icon, name, desc)
-        for _, icon, name, desc in config.PROGRAMS)
+        M("<div class='card'><div class='icon'>{}</div><h3>{}</h3><p>{}</p><b>เกรดขั้นต่ำ {:.2f}</b></div>").format(
+            icon, name, desc, config.MIN_GPA[code])
+        for code, icon, name, desc in config.PROGRAMS)
     steps = join(
         M("<div class='card'><div class='code'>{}</div><h3>{}</h3><p>{}</p></div>").format(*s)
         for s in [("1", "กรอกใบสมัคร", "กรอกข้อมูลและเลือกสาขาที่สนใจ"),
                   ("2", "เก็บรหัสใบสมัคร", "ใช้คู่กับเลขบัตรประชาชน"),
-                  ("3", "ตรวจสอบผล", "ดูสถานะได้ทางเว็บไซต์")])
+                  ("3", "รู้ผลทันที", "ระบบคัดเลือกเบื้องต้นจากเกรด และตรวจสอบสถานะภายหลังได้")])
     return layout("หน้าแรก", M(
         "<header class='hero'><h1>เปิดรับสมัครนักศึกษาใหม่<br>ปีการศึกษา {year}</h1>"
         "<p>รับสมัคร {start} – {end}</p>"
@@ -93,11 +94,13 @@ def apply_form(data, errors):
         perr=errors.get("program", ""), cerr=errors.get("consent", "")))
 
 
-def success(code):
+def success(row):
     return layout("สมัครสำเร็จ", M(
         "<main class='wrap'><div class='card form'><h2>✅ ส่งใบสมัครเรียบร้อย</h2>"
-        "<p>รหัสใบสมัครของคุณ กรุณาจดหรือถ่ายภาพเก็บไว้</p><div class='code'>{}</div></div></main>"
-    ).format(code))
+        "<p>รหัสใบสมัครของคุณ กรุณาจดหรือถ่ายภาพเก็บไว้</p><div class='code'>{}</div><p>ผลการคัดเลือก: {}</p>"
+        "<p>เกรดขั้นต่ำของสาขา {:.2f} · เกรดของคุณ {:.2f}</p>"
+        "<p>ผลนี้คำนวณจากข้อมูลที่กรอก เจ้าหน้าที่จะตรวจสอบเอกสารอีกครั้ง</p></div></main>"
+    ).format(row["code"], badge(row["status"]), config.MIN_GPA[row["program"]], row["gpa"]))
 
 
 def badge(status):
